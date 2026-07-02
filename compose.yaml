@@ -1,0 +1,39 @@
+services:
+  bot:
+    build:
+      context: .
+      target: bot
+    env_file: .env
+    networks:
+      - default
+  maintenance-bot:
+    build:
+      context: .
+      target: maintenance-bot
+    env_file: .env
+    networks:
+      - default
+  vm-backend:
+    build:
+      context: vm-backend
+    env_file: .env
+    networks:
+      - default
+  webhook:
+    build:
+      context: .
+      target: webhook
+    env_file: .env
+    networks:
+      - default
+      - traefik
+    labels:
+      traefik.enable: true
+      traefik.http.routers.liberty_webhook.rule: Host(`$WEBHOOK_HOST`)
+      traefik.http.routers.liberty_webhook.tls: true
+      traefik.http.routers.liberty_webhook.tls.certresolver: letsencrypt
+      traefik.http.services.liberty_webhook.loadbalancer.server.port: 8000
+
+networks:
+  traefik:
+    external: true
